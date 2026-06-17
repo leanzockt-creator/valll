@@ -1,0 +1,116 @@
+openapi: 3.1.0
+info:
+  title: Fracture Protocol Service API
+  version: 0.1.0
+  description: Multiplayer platform APIs for auth, profile, queueing, inventory, and match history.
+servers:
+  - url: https://api.fractureprotocol.gg
+paths:
+  /v1/auth/register:
+    post:
+      summary: Register a new player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Registration complete
+  /v1/auth/login:
+    post:
+      summary: Authenticate player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authentication success
+  /v1/profile/me:
+    get:
+      summary: Get current player profile
+      responses:
+        "200":
+          description: Player profile
+  /v1/party:
+    post:
+      summary: Create party
+      responses:
+        "201":
+          description: Party created
+  /v1/matchmaking/enqueue:
+    post:
+      summary: Enter ranked/unranked queue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QueueRequest"
+      responses:
+        "202":
+          description: Queue accepted
+  /v1/matchmaking/dequeue:
+    post:
+      summary: Leave queue
+      responses:
+        "204":
+          description: Queue left
+  /v1/matches:
+    get:
+      summary: List recent matches
+      responses:
+        "200":
+          description: Match list
+  /v1/inventory:
+    get:
+      summary: Get cosmetic inventory
+      responses:
+        "200":
+          description: Inventory payload
+  /v1/store/catalog:
+    get:
+      summary: Get active store catalog
+      responses:
+        "200":
+          description: Store listing
+components:
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [handle, email, password, region]
+      properties:
+        handle:
+          type: string
+          minLength: 3
+          maxLength: 24
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        region:
+          type: string
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    QueueRequest:
+      type: object
+      required: [queueType, region]
+      properties:
+        queueType:
+          type: string
+          enum: [ranked, unranked]
+        region:
+          type: string
